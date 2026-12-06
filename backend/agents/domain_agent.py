@@ -1,6 +1,7 @@
 import json
 import ast
 import inspect
+import re
 from datetime import datetime, timezone
 from typing import Optional
 from loguru import logger
@@ -196,6 +197,28 @@ def _is_usable_flag(flag: str, flag_format: str | None, method: str) -> bool:
     return validate_flag(flag, flag_format) or (
         method == "regex" and validate_flag(flag)
     )
+
+
+def _previous_download_filepath(tool_history: list[dict], url: str) -> str | None:
+    """Find the local path produced by a successful download of this URL."""
+    for call in reversed(tool_history):
+        if (
+            call.get("tool_name") != "download_file"
+            or call.get("tool_input", {}).get("url") != url
+        ):
+            continue
+        if not call.get("success", False):
+            continue
+        filepath = call.get("filepath")
+        if filepath:
+            return str(filepath)
+        match = re.search(
+            r"Downloaded\s+\d+\s+bytes\s+to\s+(.+?)(?:\r?\n|$)",
+            call.get("tool_output", ""),
+        )
+        if match:
+            return match.group(1).strip()
+    return None
 
 
 def _consecutive_identical_calls(
@@ -539,6 +562,12 @@ async def run_domain_agent(
             manifest,
             available_tools,
         )
+        if tool_name == "download_file" and "file_reader" in available_tools:
+            filepath = _previous_download_filepath(
+                tool_history, str(tool_args.get("url", ""))
+            )
+            if filepath:
+                tool_name, tool_args = "file_reader", {"filepath": filepath}
     except (json.JSONDecodeError, ValueError, SyntaxError):
         logger.warning(f"LLM response not valid JSON for {agent_name}: {content[:200]}")
         # Try to fix common LLM escaping issues: \\\" -> \", \n -> newline, etc.
@@ -555,6 +584,12 @@ async def run_domain_agent(
                 manifest,
                 available_tools,
             )
+            if tool_name == "download_file" and "file_reader" in available_tools:
+                filepath = _previous_download_filepath(
+                    tool_history, str(tool_args.get("url", ""))
+                )
+                if filepath:
+                    tool_name, tool_args = "file_reader", {"filepath": filepath}
             logger.info(f"Fixed JSON parsing with escape cleanup for {agent_name}")
         except (json.JSONDecodeError, ValueError, SyntaxError):
             new_observations.append(f"LLM returned invalid JSON. Try again. Raw: {content[:200]}")
@@ -663,7 +698,11 @@ async def run_domain_agent(
     # Repeating an identical experiment once the result is in history cannot
     # add information. Reject the first duplicate so the model has to use the
     # result or change its approach instead of burning the remaining budget.
-    if identical_call_count >= 1:
+    # A failed tool call may be worth retrying with the same input (for
+    # example, a transient download error). The repeated-failure guard above
+    # still caps retries when the same call keeps failing. Only treat an
+    # identical call as a loop when the previous matching call succeeded.
+    if identical_call_count >= 1 and identical_failure_count == 0:
         logger.warning(f"Loop detected: {tool_name} called {identical_call_count + 1} times with identical args")
         return {
             "observations": [f"{tool_name} has been called {identical_call_count + 1} times with the same arguments. The current approach is NOT working. You MUST try different arguments, a different tool, or a completely different approach NOW."],
@@ -801,6 +840,7 @@ async def run_domain_agent(
         "tool_input": tool_args,
         "tool_output": tool_result.get("output", "")[:5000],
         "tool_error": tool_result.get("error", "")[:1000],
+        "filepath": tool_result.get("filepath"),
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "success": tool_result.get("success", False),
     })
