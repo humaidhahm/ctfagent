@@ -278,6 +278,17 @@ def _apply_tool_context_defaults(
     url_tools = {"curl_probe", "sqlmap", "gobuster", "ffuf", "download_file"}
     local_file_keys = ("filepath", "file", "filename", "path")
 
+    # file_decoder operates on a local file. When the model passes encoded
+    # text directly, route it to the text-capable decoder instead of allowing
+    # the filepath error to trigger an identical-call loop.
+    if tool_name == "file_decoder" and not tool_args.get("filepath"):
+        for key in ("text", "data", "ciphertext", "encoded"):
+            value = tool_args.get(key)
+            if isinstance(value, str) and value.strip():
+                if "encoding_detector" in available_tools:
+                    return "encoding_detector", {"text": value}
+                break
+
     if (
         tool_name == "download_file"
         and not tool_args.get("url")
@@ -458,6 +469,7 @@ async def run_domain_agent(
         f"--- PAST EXPERIENCES ---\n{experience_hints if experience_hints else 'No past similar challenges in database yet.'}\n"
         f"Available tools: {', '.join(available_tools)}\n"
         "You may use any listed tool regardless of the challenge category.\n"
+        "For encoded text already extracted from a page or output, use encoding_detector(text=...). file_decoder requires a local filepath.\n"
         f"Iteration: {iteration + 1}\n"
         '\nWhen interacting with a remote challenge, send only the raw answer requested by the program.'
         '\nDo not wrap input in shell commands such as echo, printf, python, or sh unless the remote prompt explicitly requests a shell command for picoCTF challenges.'
@@ -784,6 +796,16 @@ async def run_domain_agent(
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "iteration": iteration,
             }],
+        }
+
+    # Some analysis tools return structured fields (for example,
+    # encoding_detector returns `decoded`) without a conventional `output`.
+    # Serialize those fields so the agent can inspect the result and the flag
+    # detector can see decoded flags.
+    if "output" not in tool_result:
+        tool_result = {
+            **tool_result,
+            "output": json.dumps(tool_result, ensure_ascii=False, default=str),
         }
 
     new_events.append({
