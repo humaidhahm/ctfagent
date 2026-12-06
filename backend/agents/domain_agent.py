@@ -196,6 +196,9 @@ def _is_usable_flag(flag: str, flag_format: str | None, method: str) -> bool:
     """Accept a structurally valid regex-detected CTF flag even if metadata disagrees."""
     return validate_flag(flag, flag_format) or (
         method == "regex" and validate_flag(flag)
+    ) or (
+        method == "llm"
+        and validate_flag(flag, allow_nonstandard=True)
     )
 
 
@@ -367,6 +370,15 @@ async def run_domain_agent(
     # metadata validation rejected its prefix. Recover it before asking the
     # model for another tool call.
     flag_format = manifest.get("flag_format")
+    for flag in state.get("candidate_flags", []):
+        if _is_usable_flag(flag, flag_format, "regex"):
+            return {
+                "candidate_flags": [flag],
+                "final_flag": flag,
+                "solved": True,
+                "current_agent": "flag_validation",
+                "current_hypothesis": f"Validated candidate flag: {flag}",
+            }
     for call in reversed(tool_history):
         if not call.get("success", False):
             continue
@@ -636,6 +648,38 @@ async def run_domain_agent(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "iteration": iteration,
     })
+
+    # If the model says it has already found a flag in earlier output, inspect
+    # that output before allowing it to repeat the same probe. This handles
+    # flag prefixes that are not covered by the static regex patterns.
+    reasoning_lower = str(reasoning).lower()
+    if "flag" in reasoning_lower and any(
+        marker in reasoning_lower for marker in ("found", "visible", "identified", "already")
+    ):
+        prior_outputs = [
+            call.get("tool_output", "")
+            for call in tool_history[-5:]
+            if call.get("success", False) and call.get("tool_output")
+        ]
+        if prior_outputs:
+            prior_flag_result = await detect_flag("\n".join(prior_outputs), flag_format)
+            for flag in prior_flag_result["flags"]:
+                if _is_usable_flag(flag, flag_format, prior_flag_result["method"]):
+                    new_events.append({
+                        "event_type": "flag_validated",
+                        "agent": agent_name,
+                        "data": {"flag": flag, "method": prior_flag_result["method"], "source": "prior_tool_output"},
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "iteration": iteration,
+                    })
+                    return {
+                        "candidate_flags": [flag],
+                        "final_flag": flag,
+                        "solved": True,
+                        "current_agent": "flag_validation",
+                        "trace_events": new_events,
+                        "current_hypothesis": reasoning,
+                    }
 
     reasoning_flag_result = await detect_flag(
         "\n".join(str(part) for part in (reasoning, content) if part),
