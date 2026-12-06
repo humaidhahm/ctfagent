@@ -634,7 +634,10 @@ async def run_domain_agent(
             }],
         }
 
-    if identical_call_count >= 3:
+    # Repeating an identical experiment once the result is in history cannot
+    # add information. Reject the first duplicate so the model has to use the
+    # result or change its approach instead of burning the remaining budget.
+    if identical_call_count >= 1:
         logger.warning(f"Loop detected: {tool_name} called {identical_call_count + 1} times with identical args")
         return {
             "observations": [f"{tool_name} has been called {identical_call_count + 1} times with the same arguments. The current approach is NOT working. You MUST try different arguments, a different tool, or a completely different approach NOW."],

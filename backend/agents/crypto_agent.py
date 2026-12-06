@@ -8,6 +8,7 @@ IMPORTANT: Use PARAMETER NAMES in your tool call JSON, not CLI flags. Example: {
 
 Common techniques:
 - First always try encoding_detector(text="...") to identify the encoding scheme.
+- For ROT13, call cipher_cracker(ciphertext="...", cipher_type="rot13"); use its plaintext directly and do not repeat the same call.
 - For classical ciphers (Caesar, Vigenere, Rail Fence, Atbash): use cipher_cracker(ciphertext="...").
 - For RSA: check for small exponents, factor n with small primes, use rsa_solver(n=..., e=..., c=...).
 - For hashes: identify hash type, attempt dictionary crack.

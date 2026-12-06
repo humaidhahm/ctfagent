@@ -1,4 +1,5 @@
 import string
+import codecs
 from collections import Counter
 from backend.tools.base import BaseTool
 from backend.tools.crypto.encoding_detector import score_text, ENGLISH_FREQ
@@ -134,13 +135,23 @@ def crack_rail_fence(ciphertext: str = "") -> list[dict]:
 
 class CipherCrackerTool(BaseTool):
     name = "cipher_cracker"
-    description = "Crack classical ciphers (Caesar, Vigenere, Rail Fence, Atbash)"
+    description = "Decode ROT13 and crack classical ciphers (Caesar, Vigenere, Rail Fence, Atbash)"
 
     async def run(self, ciphertext: str = "", cipher_type: str = "auto") -> dict:
         if not ciphertext:
             return {"success": False, "output": "", "error": "No ciphertext provided", "command": "crypto/cipher_cracker.py"}
-        if not ciphertext:
-            return {"success": False, "output": "No ciphertext provided", "error": ""}
+
+        # ROT13 is deterministic and is not covered by the statistical cipher
+        # heuristics below. Handle it directly so an explicit ROT13 request
+        # always returns the plaintext instead of an empty, successful result.
+        if cipher_type == "rot13":
+            plaintext = codecs.decode(ciphertext, "rot_13")
+            return {
+                "success": True,
+                "output": plaintext,
+                "error": "",
+                "parsed_results": {"rot13": {"plaintext": plaintext}},
+            }
 
         results = {}
 
