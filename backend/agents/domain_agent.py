@@ -8,7 +8,7 @@ from loguru import logger
 from backend.core.llm_client import get_llm
 from backend.core.state import AgentState
 from backend.core.flag_detector import detect_flag, regex_scan, validate_flag
-from backend.agents.tool_registry import get_tool
+from backend.agents.tool_registry import get_tool, list_tools as list_registered_tools
 from backend.config.settings import settings
 from backend.memory.experience_db import experience_db
 
@@ -323,7 +323,17 @@ async def run_domain_agent(
         "memory_get_source_document",
         "memory_fetch_web_reference",
     ] if settings.memory_enabled else []
-    available_tools = list(dict.fromkeys([*available_tools, *memory_tools]))
+    # Challenges often need tools outside their initial category (for example,
+    # reading downloaded source from crypto or using a raw TCP client). Give
+    # every domain agent the registered tool catalog, while preserving the
+    # existing memory-tools feature gate.
+    available_tools = [
+        name for name in list_registered_tools()
+        if not name.startswith("memory_") or name in memory_tools
+    ]
+    # Drop stale per-agent tool lists from the specialist prompt so they do
+    # not contradict the complete catalog supplied below.
+    system_prompt = re.sub(r"(?m)^Available tools:.*(?:\n|$)", "", system_prompt)
     llm = get_llm(agent_name)
 
     manifest = state.get("manifest", {})
@@ -447,6 +457,7 @@ async def run_domain_agent(
         f"--- TOOL HISTORY (last 5) ---\n{tool_history_str}\n"
         f"--- PAST EXPERIENCES ---\n{experience_hints if experience_hints else 'No past similar challenges in database yet.'}\n"
         f"Available tools: {', '.join(available_tools)}\n"
+        "You may use any listed tool regardless of the challenge category.\n"
         f"Iteration: {iteration + 1}\n"
         '\nWhen interacting with a remote challenge, send only the raw answer requested by the program.'
         '\nDo not wrap input in shell commands such as echo, printf, python, or sh unless the remote prompt explicitly requests a shell command for picoCTF challenges.'
