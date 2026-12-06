@@ -23,23 +23,23 @@ def integer_nth_root(n: int, e: int) -> Optional[int]:
     return None
 
 
-def fermat_factor(n: int) -> Optional[tuple[int, int]]:
+def fermat_factor(n: int, max_iterations: int = 100_000) -> Optional[tuple[int, int]]:
+    """Try Fermat factoring for close primes, with a strict work bound."""
     a = math.isqrt(n)
     if a * a < n:
         a += 1
-    b2 = a * a - n
-    while b2 >= 0:
+    for _ in range(max_iterations):
+        b2 = a * a - n
         b = math.isqrt(b2)
         if b * b == b2:
-            return (a - b, a + b)
+            p, q = a - b, a + b
+            if p > 1 and q > 1 and p * q == n:
+                return p, q
         a += 1
-        b2 = a * a - n
-        if a > n // 2:
-            return None
     return None
 
 
-def trial_factor(n: int, limit: int = 10_000_000) -> Optional[tuple[int, int]]:
+def trial_factor(n: int, limit: int = 1_000_000) -> Optional[tuple[int, int]]:
     if n % 2 == 0:
         return (2, n // 2)
     i = 3
@@ -52,8 +52,8 @@ def trial_factor(n: int, limit: int = 10_000_000) -> Optional[tuple[int, int]]:
 
 async def query_factordb(n: int) -> Optional[dict]:
     try:
-        async with httpx.AsyncClient(timeout=15) as client:
-            resp = await client.get(f"http://factordb.com/api?query={n}")
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.get(f"https://factordb.com/api?query={n}")
             if resp.status_code == 200:
                 data = resp.json()
                 if data.get("status") == "FF":
@@ -131,4 +131,12 @@ class RSASolverTool(BaseTool):
             except Exception as ex:
                 return {"success": False, "output": f"Decryption failed: {ex}", "error": str(ex)}
 
-        return {"success": False, "output": "Could not factor n with any method", "error": ""}
+        return {
+            "success": False,
+            "output": (
+                "Could not factor n with any method. Fermat search was capped at "
+                "100000 iterations, trial division at 1000000, and FactorDB was unavailable or had no known factors. "
+                "Provide p and q if available, or use a challenge-specific weakness."
+            ),
+            "error": "",
+        }
