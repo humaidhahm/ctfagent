@@ -936,7 +936,239 @@
       "mode": "solve",
       "created_at": "2026-12-06T13:01:09.800025+00:00",
       "_created_ts": 1796562069.800032
+    },
+    "cd76863d-fa9e-4a17-b5cb-df4e63fda499": {
+      "manifest": {
+        "challenge_id": "2b1e2911-5536-4d90-83b5-2bbce31fb1bf",
+        "name": "Simple Rotation Cipher",
+        "title": null,
+        "description": "Cryptography can be easy, do you know what ROT13 is? values.txt https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt",
+        "category": "unknown",
+        "attachments": [],
+        "target_url": "https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt",
+        "target_host": null,
+        "target_port": null,
+        "flag_format": "'picoCTF{flag_content_here}'",
+        "points": null,
+        "raw_input_type": "text",
+        "created_at": "2026-12-06T13:08:18.927218+00:00"
+      },
+      "category": "crypto",
+      "recommended_toolchain": [],
+      "classification_reasoning": "",
+      "current_agent": "classify",
+      "tool_history": [],
+      "observations": [],
+      "current_hypothesis": "The challenge description explicitly mentions ROT13, and the content of the downloaded file appears to be a ROT13-encoded string.",
+      "iteration_count": 1,
+      "candidate_flags": [],
+      "final_flag": "picoCTF{w0a_confice_rot13_is_easy}",
+      "solved": true,
+      "failure_reason": null,
+      "session_id": "cd76863d-fa9e-4a17-b5cb-df4e63fda499",
+      "trace_events": [
+        {
+          "event_type": "classification",
+          "agent": "classifier",
+          "data": {
+            "category": "crypto",
+            "confidence": 1.0,
+            "reasoning": "The challenge explicitly mentions ROT13, which is a classic substitution cipher used in cryptography.",
+            "recommended_tools": [
+              "cyberchef",
+              "python",
+              "rot13_decoder"
+            ]
+          },
+          "timestamp": "2026-12-06T13:08:23.471117+00:00",
+          "iteration": 0
+        },
+        {
+          "event_type": "difficulty",
+          "agent": "classifier",
+          "data": {
+            "difficulty": "Easy",
+            "estimated_minutes": 5
+          },
+          "timestamp": "2026-12-06T13:08:24.344029+00:00",
+          "iteration": 0
+        },
+        {
+          "event_type": "llm_reasoning",
+          "agent": "crypto",
+          "data": {
+            "raw_output": "{\"tool\": \"download_file\", \"args\": {\"url\": \"https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt\"}, \"reasoning\": \"Download the file to inspect its contents.\"}",
+            "reasoning": "Download the file to inspect its contents."
+          },
+          "timestamp": "2026-12-06T13:08:26.525623+00:00",
+          "iteration": 0
+        },
+        {
+          "event_type": "tool_call",
+          "agent": "crypto",
+          "data": {
+            "tool": "download_file",
+            "args": {
+              "url": "https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt"
+            },
+            "reasoning": "Download the file to inspect its contents."
+          },
+          "timestamp": "2026-12-06T13:08:27.650983+00:00",
+          "iteration": 0
+        },
+        {
+          "event_type": "tool_result",
+          "agent": "crypto",
+          "data": {
+            "tool": "download_file",
+            "success": true,
+            "output": "Downloaded 55 bytes to ./uploads/values.txt\nMIME type: text/plain",
+            "error": ""
+          },
+          "timestamp": "2026-12-06T13:08:28.047132+00:00",
+          "iteration": 0
+        },
+        {
+          "event_type": "hypothesis",
+          "agent": "crypto",
+          "data": {
+            "hypothesis": "Download the file to inspect its contents."
+          },
+          "timestamp": "2026-12-06T13:08:29.248129+00:00",
+          "iteration": 0
+        },
+        {
+          "event_type": "llm_reasoning",
+          "agent": "crypto",
+          "data": {
+            "raw_output": "{\"tool\": \"cipher_cracker\", \"args\": {\"ciphertext\": \"cvpbPGS{j0n_pbasvpr_ebg13_vf_rnfl}\", \"cipher_type\": \"rot13\"}, \"reasoning\": \"The challenge description explicitly mentions ROT13, and the content of the downloaded file appears to be a ROT13-encoded string.\"}",
+            "reasoning": "The challenge description explicitly mentions ROT13, and the content of the downloaded file appears to be a ROT13-encoded string."
+          },
+          "timestamp": "2026-12-06T13:08:30.460658+00:00",
+          "iteration": 1
+        },
+        {
+          "event_type": "tool_call",
+          "agent": "crypto",
+          "data": {
+            "tool": "cipher_cracker",
+            "args": {
+              "ciphertext": "cvpbPGS{j0n_pbasvpr_ebg13_vf_rnfl}",
+              "cipher_type": "rot13"
+            },
+            "reasoning": "The challenge description explicitly mentions ROT13, and the content of the downloaded file appears to be a ROT13-encoded string."
+          },
+          "timestamp": "2026-12-06T13:08:31.603530+00:00",
+          "iteration": 1
+        },
+        {
+          "event_type": "tool_result",
+          "agent": "crypto",
+          "data": {
+            "tool": "cipher_cracker",
+            "success": true,
+            "output": "picoCTF{w0a_confice_rot13_is_easy}",
+            "error": ""
+          },
+          "timestamp": "2026-12-06T13:08:31.603940+00:00",
+          "iteration": 1
+        },
+        {
+          "event_type": "flag_validated",
+          "agent": "crypto",
+          "data": {
+            "flag": "picoCTF{w0a_confice_rot13_is_easy}",
+            "method": "regex"
+          },
+          "timestamp": "2026-12-06T13:08:31.603997+00:00",
+          "iteration": 1
+        },
+        {
+          "event_type": "completed",
+          "agent": "supervisor",
+          "data": {
+            "solved": true,
+            "flag": "picoCTF{w0a_confice_rot13_is_easy}"
+          },
+          "timestamp": "2026-12-06T13:08:31.611114+00:00",
+          "iteration": 1
+        }
+      ],
+      "difficulty": null,
+      "mode": "solve",
+      "created_at": "2026-12-06T13:08:18.927459+00:00",
+      "_created_ts": 1796562498.927463
+    },
+    "3e08495d-ec83-4e8d-a292-2d2be8aa10cb": {
+      "manifest": {
+        "challenge_id": "a1ebe1cc-849d-4942-8163-7236ce0b9209",
+        "name": "Simple Caesar Shift",
+        "title": null,
+        "description": "Cryptography can be easy, do you know what ROT13 is? values.txt https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt\n\n[Previous attempt found flag picoCTF{w0a_confice_rot13_is_easy} which was incorrect. Try a different approach.]",
+        "category": "unknown",
+        "attachments": [],
+        "target_url": "https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt",
+        "target_host": null,
+        "target_port": null,
+        "flag_format": "'picoCTF{flag_content_here}'",
+        "points": null,
+        "raw_input_type": "text",
+        "created_at": "2026-12-06T13:10:14.719619+00:00"
+      },
+      "category": "unknown",
+      "recommended_toolchain": [],
+      "classification_reasoning": "",
+      "current_agent": "classify",
+      "tool_history": [],
+      "observations": [],
+      "current_hypothesis": "",
+      "iteration_count": 0,
+      "candidate_flags": [],
+      "final_flag": null,
+      "solved": false,
+      "failure_reason": null,
+      "session_id": "3e08495d-ec83-4e8d-a292-2d2be8aa10cb",
+      "trace_events": [],
+      "difficulty": null,
+      "mode": "solve",
+      "created_at": "2026-12-06T13:10:14.719920+00:00",
+      "_created_ts": 1796562614.719925
+    },
+    "bb3e7ab8-59f7-4fa1-a8db-50953ec95787": {
+      "manifest": {
+        "challenge_id": "bc6fa104-171e-4091-8f4c-4a5678e75b59",
+        "name": "RSA Decryption Failure",
+        "title": null,
+        "description": "EVEN RSA CAN BE BROKEN???\nCryptography\nEasy\nby Michael Crotty\n\u00b7\npicoCTF 2025\nThis service provides you an encrypted flag. Can you decrypt it with just N & e? Connect to the program with netcat:\n\n$ nc xebec.cylabacademy.net 34817\n\nThe program's source code can be downloaded here\n.https://challenge-files.cylabacademy.net/library/31d93dc0b028c7bc6d02567058ebef585d5159d1bc5773209a6f991c8beb6e65/encrypt.py",
+        "category": "unknown",
+        "attachments": [],
+        "target_url": "https://challenge-files.cylabacademy.net/library/31d93dc0b028c7bc6d02567058ebef585d5159d1bc5773209a6f991c8beb6e65/encrypt.py",
+        "target_host": "xebec.cylabacademy.net",
+        "target_port": 34817,
+        "flag_format": "'picoCTF{flag_content_here}'",
+        "points": null,
+        "raw_input_type": "text",
+        "created_at": "2026-12-06T13:10:34.388544+00:00"
+      },
+      "category": "unknown",
+      "recommended_toolchain": [],
+      "classification_reasoning": "",
+      "current_agent": "classify",
+      "tool_history": [],
+      "observations": [],
+      "current_hypothesis": "",
+      "iteration_count": 0,
+      "candidate_flags": [],
+      "final_flag": null,
+      "solved": false,
+      "failure_reason": null,
+      "session_id": "bb3e7ab8-59f7-4fa1-a8db-50953ec95787",
+      "trace_events": [],
+      "difficulty": null,
+      "mode": "solve",
+      "created_at": "2026-12-06T13:10:34.388778+00:00",
+      "_created_ts": 1796562634.388782
     }
   },
-  "updated_at": "2026-12-06T13:01:09.805775+00:00"
+  "updated_at": "2026-12-06T13:10:34.395398+00:00"
 }

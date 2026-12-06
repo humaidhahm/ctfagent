@@ -6,7 +6,7 @@ from typing import Optional
 from loguru import logger
 from backend.core.llm_client import get_llm
 from backend.core.state import AgentState
-from backend.core.flag_detector import detect_flag, validate_flag
+from backend.core.flag_detector import detect_flag, regex_scan, validate_flag
 from backend.agents.tool_registry import get_tool
 from backend.config.settings import settings
 from backend.memory.experience_db import experience_db
@@ -191,6 +191,13 @@ def _tool_call_signature(tool_name: str, tool_args: dict) -> str:
     )
 
 
+def _is_usable_flag(flag: str, flag_format: str | None, method: str) -> bool:
+    """Accept a structurally valid regex-detected CTF flag even if metadata disagrees."""
+    return validate_flag(flag, flag_format) or (
+        method == "regex" and validate_flag(flag)
+    )
+
+
 def _consecutive_identical_calls(
     tool_history: list[dict],
     tool_name: str,
@@ -311,6 +318,23 @@ async def run_domain_agent(
 
     if solved:
         return {"current_agent": "flag_validation"}
+
+    # A previous tool result may already contain a canonical flag even when
+    # metadata validation rejected its prefix. Recover it before asking the
+    # model for another tool call.
+    flag_format = manifest.get("flag_format")
+    for call in reversed(tool_history):
+        if not call.get("success", False):
+            continue
+        for flag in regex_scan(call.get("tool_output", "")):
+            if _is_usable_flag(flag, flag_format, "regex"):
+                return {
+                    "candidate_flags": [flag],
+                    "final_flag": flag,
+                    "solved": True,
+                    "current_agent": "flag_validation",
+                    "current_hypothesis": f"Validated flag from prior tool output: {flag}",
+                }
 
     if iteration >= 20:
         reason = f"Max iterations ({20}) reached without solving"
@@ -561,10 +585,12 @@ async def run_domain_agent(
     )
     if reasoning_flag_result["found"]:
         for flag in reasoning_flag_result["flags"]:
-            is_valid = validate_flag(
-                flag,
-                manifest.get("flag_format"),
-                allow_nonstandard=reasoning_flag_result["method"] == "llm" and not manifest.get("flag_format"),
+            is_valid = _is_usable_flag(
+                flag, manifest.get("flag_format"), reasoning_flag_result["method"]
+            ) or (
+                reasoning_flag_result["method"] == "llm"
+                and not manifest.get("flag_format")
+                and validate_flag(flag, allow_nonstandard=True)
             )
             if is_valid:
                 new_candidate_flags.append(flag)
@@ -729,10 +755,12 @@ async def run_domain_agent(
     )
     if flag_result["found"]:
         for flag in flag_result["flags"]:
-            is_valid = validate_flag(
-                flag,
-                manifest.get("flag_format"),
-                allow_nonstandard=flag_result["method"] == "llm" and not manifest.get("flag_format"),
+            is_valid = _is_usable_flag(
+                flag, manifest.get("flag_format"), flag_result["method"]
+            ) or (
+                flag_result["method"] == "llm"
+                and not manifest.get("flag_format")
+                and validate_flag(flag, allow_nonstandard=True)
             )
 
             if is_valid:
