@@ -18,4 +18,12 @@ class FileReaderTool(BaseTool):
             return {"success": True, "output": content, "error": "", "command": f"cat {filepath}"}
         except Exception as e:
             logger.error(f"file_reader error: {e}")
-            return {"success": False, "output": "", "error": str(e), "command": f"cat {filepath}"}
+            error = str(e)
+            normalized_path = filepath.replace("\\", "/")
+            if isinstance(e, FileNotFoundError) and normalized_path.startswith("/var/www/"):
+                error = (
+                    f"{filepath} is not available on the agent's local filesystem. "
+                    "file_reader cannot access remote server paths; use curl_probe with an HTTP URL "
+                    "if the resource is web-accessible."
+                )
+            return {"success": False, "output": "", "error": error, "command": f"cat {filepath}"}
