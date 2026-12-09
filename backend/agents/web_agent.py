@@ -24,7 +24,8 @@ For command injection challenges (netcat-style services):
 - Chain commands with ; | || & && %0a
 
 CRITICAL: Skip gobuster and ffuf entirely for SSTI challenges. Use ONLY curl_probe.
-If the challenge context lists a local filepath, use file_reader(filepath="...") to inspect it. Use download_file only with a URL.
+file_reader can read only files on the agent's local machine (including downloaded files); it cannot read paths on the remote web server such as /var/www/html/upload.php. Use curl_probe with an HTTP URL to request a web-accessible page. curl_probe submits URL-encoded data with method="POST"; it does not upload multipart files. Do not claim an upload occurred unless a POST request with an upload payload was actually sent and the response confirms it.
+If the challenge context lists a local attachment filepath, use file_reader(filepath="...") to inspect it. Use download_file only with a URL.
 If the challenge context lists a .db/.sqlite file, use sqlite_query(filepath="...", query="SELECT name FROM sqlite_master WHERE type='table'") first, then inspect schema and rows.
 This challenge has a 15-minute timer. You MUST solve it in under 10 tool calls."""
 

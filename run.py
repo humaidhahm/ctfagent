@@ -262,8 +262,15 @@ def read_key_pool(provider_name: str) -> list[str]:
 
 
 def configure_llm_keys(content: str,config=False) -> str:
-    provider = os.getenv("LLM_PROVIDER")
-    if provider and provider != "YOUR_KEY_HERE" and not config:
+    # A fresh process may not inherit the provider from its parent shell.
+    # Reuse the saved .env choice unless the user explicitly opens setup with
+    # config=True (the /llm command), which is the intentional change flow.
+    provider = (
+        os.getenv("LLM_PROVIDER")
+        or get_env_value(content, "LLM_PROVIDER")
+        or ""
+    ).strip().lower()
+    if provider in {"nim", "gemma", "gemini"} and not config:
         return content
     google_keys = get_env_value(content, "GOOGLE_API_KEYS")
     if not google_keys:

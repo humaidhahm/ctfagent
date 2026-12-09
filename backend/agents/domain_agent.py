@@ -1,13 +1,14 @@
 import json
 import ast
 import inspect
+import re
 from datetime import datetime, timezone
 from typing import Optional
 from loguru import logger
 from backend.core.llm_client import get_llm
 from backend.core.state import AgentState
-from backend.core.flag_detector import detect_flag, validate_flag
-from backend.agents.tool_registry import get_tool
+from backend.core.flag_detector import detect_flag, regex_scan, validate_flag
+from backend.agents.tool_registry import get_tool, list_tools as list_registered_tools
 from backend.config.settings import settings
 from backend.memory.experience_db import experience_db
 
@@ -191,6 +192,38 @@ def _tool_call_signature(tool_name: str, tool_args: dict) -> str:
     )
 
 
+def _is_usable_flag(flag: str, flag_format: str | None, method: str) -> bool:
+    """Accept a structurally valid regex-detected CTF flag even if metadata disagrees."""
+    return validate_flag(flag, flag_format) or (
+        method == "regex" and validate_flag(flag)
+    ) or (
+        method == "llm"
+        and validate_flag(flag, allow_nonstandard=True)
+    )
+
+
+def _previous_download_filepath(tool_history: list[dict], url: str) -> str | None:
+    """Find the local path produced by a successful download of this URL."""
+    for call in reversed(tool_history):
+        if (
+            call.get("tool_name") != "download_file"
+            or call.get("tool_input", {}).get("url") != url
+        ):
+            continue
+        if not call.get("success", False):
+            continue
+        filepath = call.get("filepath")
+        if filepath:
+            return str(filepath)
+        match = re.search(
+            r"Downloaded\s+\d+\s+bytes\s+to\s+(.+?)(?:\r?\n|$)",
+            call.get("tool_output", ""),
+        )
+        if match:
+            return match.group(1).strip()
+    return None
+
+
 def _consecutive_identical_calls(
     tool_history: list[dict],
     tool_name: str,
@@ -248,6 +281,17 @@ def _apply_tool_context_defaults(
     url_tools = {"curl_probe", "sqlmap", "gobuster", "ffuf", "download_file"}
     local_file_keys = ("filepath", "file", "filename", "path")
 
+    # file_decoder operates on a local file. When the model passes encoded
+    # text directly, route it to the text-capable decoder instead of allowing
+    # the filepath error to trigger an identical-call loop.
+    if tool_name == "file_decoder" and not tool_args.get("filepath"):
+        for key in ("text", "data", "ciphertext", "encoded"):
+            value = tool_args.get(key)
+            if isinstance(value, str) and value.strip():
+                if "encoding_detector" in available_tools:
+                    return "encoding_detector", {"text": value}
+                break
+
     if (
         tool_name == "download_file"
         and not tool_args.get("url")
@@ -293,7 +337,17 @@ async def run_domain_agent(
         "memory_get_source_document",
         "memory_fetch_web_reference",
     ] if settings.memory_enabled else []
-    available_tools = list(dict.fromkeys([*available_tools, *memory_tools]))
+    # Challenges often need tools outside their initial category (for example,
+    # reading downloaded source from crypto or using a raw TCP client). Give
+    # every domain agent the registered tool catalog, while preserving the
+    # existing memory-tools feature gate.
+    available_tools = [
+        name for name in list_registered_tools()
+        if not name.startswith("memory_") or name in memory_tools
+    ]
+    # Drop stale per-agent tool lists from the specialist prompt so they do
+    # not contradict the complete catalog supplied below.
+    system_prompt = re.sub(r"(?m)^Available tools:.*(?:\n|$)", "", system_prompt)
     llm = get_llm(agent_name)
 
     manifest = state.get("manifest", {})
@@ -311,6 +365,32 @@ async def run_domain_agent(
 
     if solved:
         return {"current_agent": "flag_validation"}
+
+    # A previous tool result may already contain a canonical flag even when
+    # metadata validation rejected its prefix. Recover it before asking the
+    # model for another tool call.
+    flag_format = manifest.get("flag_format")
+    for flag in state.get("candidate_flags", []):
+        if _is_usable_flag(flag, flag_format, "regex"):
+            return {
+                "candidate_flags": [flag],
+                "final_flag": flag,
+                "solved": True,
+                "current_agent": "flag_validation",
+                "current_hypothesis": f"Validated candidate flag: {flag}",
+            }
+    for call in reversed(tool_history):
+        if not call.get("success", False):
+            continue
+        for flag in regex_scan(call.get("tool_output", "")):
+            if _is_usable_flag(flag, flag_format, "regex"):
+                return {
+                    "candidate_flags": [flag],
+                    "final_flag": flag,
+                    "solved": True,
+                    "current_agent": "flag_validation",
+                    "current_hypothesis": f"Validated flag from prior tool output: {flag}",
+                }
 
     if iteration >= 20:
         reason = f"Max iterations ({20}) reached without solving"
@@ -400,6 +480,8 @@ async def run_domain_agent(
         f"--- TOOL HISTORY (last 5) ---\n{tool_history_str}\n"
         f"--- PAST EXPERIENCES ---\n{experience_hints if experience_hints else 'No past similar challenges in database yet.'}\n"
         f"Available tools: {', '.join(available_tools)}\n"
+        "You may use any listed tool regardless of the challenge category.\n"
+        "For encoded text already extracted from a page or output, use encoding_detector(text=...). file_decoder requires a local filepath.\n"
         f"Iteration: {iteration + 1}\n"
         '\nWhen interacting with a remote challenge, send only the raw answer requested by the program.'
         '\nDo not wrap input in shell commands such as echo, printf, python, or sh unless the remote prompt explicitly requests a shell command for picoCTF challenges.'
@@ -515,6 +597,12 @@ async def run_domain_agent(
             manifest,
             available_tools,
         )
+        if tool_name == "download_file" and "file_reader" in available_tools:
+            filepath = _previous_download_filepath(
+                tool_history, str(tool_args.get("url", ""))
+            )
+            if filepath:
+                tool_name, tool_args = "file_reader", {"filepath": filepath}
     except (json.JSONDecodeError, ValueError, SyntaxError):
         logger.warning(f"LLM response not valid JSON for {agent_name}: {content[:200]}")
         # Try to fix common LLM escaping issues: \\\" -> \", \n -> newline, etc.
@@ -531,6 +619,12 @@ async def run_domain_agent(
                 manifest,
                 available_tools,
             )
+            if tool_name == "download_file" and "file_reader" in available_tools:
+                filepath = _previous_download_filepath(
+                    tool_history, str(tool_args.get("url", ""))
+                )
+                if filepath:
+                    tool_name, tool_args = "file_reader", {"filepath": filepath}
             logger.info(f"Fixed JSON parsing with escape cleanup for {agent_name}")
         except (json.JSONDecodeError, ValueError, SyntaxError):
             new_observations.append(f"LLM returned invalid JSON. Try again. Raw: {content[:200]}")
@@ -555,16 +649,50 @@ async def run_domain_agent(
         "iteration": iteration,
     })
 
+    # If the model says it has already found a flag in earlier output, inspect
+    # that output before allowing it to repeat the same probe. This handles
+    # flag prefixes that are not covered by the static regex patterns.
+    reasoning_lower = str(reasoning).lower()
+    if "flag" in reasoning_lower and any(
+        marker in reasoning_lower for marker in ("found", "visible", "identified", "already")
+    ):
+        prior_outputs = [
+            call.get("tool_output", "")
+            for call in tool_history[-5:]
+            if call.get("success", False) and call.get("tool_output")
+        ]
+        if prior_outputs:
+            prior_flag_result = await detect_flag("\n".join(prior_outputs), flag_format)
+            for flag in prior_flag_result["flags"]:
+                if _is_usable_flag(flag, flag_format, prior_flag_result["method"]):
+                    new_events.append({
+                        "event_type": "flag_validated",
+                        "agent": agent_name,
+                        "data": {"flag": flag, "method": prior_flag_result["method"], "source": "prior_tool_output"},
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "iteration": iteration,
+                    })
+                    return {
+                        "candidate_flags": [flag],
+                        "final_flag": flag,
+                        "solved": True,
+                        "current_agent": "flag_validation",
+                        "trace_events": new_events,
+                        "current_hypothesis": reasoning,
+                    }
+
     reasoning_flag_result = await detect_flag(
         "\n".join(str(part) for part in (reasoning, content) if part),
         manifest.get("flag_format"),
     )
     if reasoning_flag_result["found"]:
         for flag in reasoning_flag_result["flags"]:
-            is_valid = validate_flag(
-                flag,
-                manifest.get("flag_format"),
-                allow_nonstandard=reasoning_flag_result["method"] == "llm" and not manifest.get("flag_format"),
+            is_valid = _is_usable_flag(
+                flag, manifest.get("flag_format"), reasoning_flag_result["method"]
+            ) or (
+                reasoning_flag_result["method"] == "llm"
+                and not manifest.get("flag_format")
+                and validate_flag(flag, allow_nonstandard=True)
             )
             if is_valid:
                 new_candidate_flags.append(flag)
@@ -634,7 +762,14 @@ async def run_domain_agent(
             }],
         }
 
-    if identical_call_count >= 3:
+    # Repeating an identical experiment once the result is in history cannot
+    # add information. Reject the first duplicate so the model has to use the
+    # result or change its approach instead of burning the remaining budget.
+    # A failed tool call may be worth retrying with the same input (for
+    # example, a transient download error). The repeated-failure guard above
+    # still caps retries when the same call keeps failing. Only treat an
+    # identical call as a loop when the previous matching call succeeded.
+    if identical_call_count >= 1 and identical_failure_count == 0:
         logger.warning(f"Loop detected: {tool_name} called {identical_call_count + 1} times with identical args")
         return {
             "observations": [f"{tool_name} has been called {identical_call_count + 1} times with the same arguments. The current approach is NOT working. You MUST try different arguments, a different tool, or a completely different approach NOW."],
@@ -707,6 +842,16 @@ async def run_domain_agent(
             }],
         }
 
+    # Some analysis tools return structured fields (for example,
+    # encoding_detector returns `decoded`) without a conventional `output`.
+    # Serialize those fields so the agent can inspect the result and the flag
+    # detector can see decoded flags.
+    if "output" not in tool_result:
+        tool_result = {
+            **tool_result,
+            "output": json.dumps(tool_result, ensure_ascii=False, default=str),
+        }
+
     new_events.append({
         "event_type": "tool_result",
         "agent": agent_name,
@@ -726,10 +871,12 @@ async def run_domain_agent(
     )
     if flag_result["found"]:
         for flag in flag_result["flags"]:
-            is_valid = validate_flag(
-                flag,
-                manifest.get("flag_format"),
-                allow_nonstandard=flag_result["method"] == "llm" and not manifest.get("flag_format"),
+            is_valid = _is_usable_flag(
+                flag, manifest.get("flag_format"), flag_result["method"]
+            ) or (
+                flag_result["method"] == "llm"
+                and not manifest.get("flag_format")
+                and validate_flag(flag, allow_nonstandard=True)
             )
 
             if is_valid:
@@ -770,6 +917,7 @@ async def run_domain_agent(
         "tool_input": tool_args,
         "tool_output": tool_result.get("output", "")[:5000],
         "tool_error": tool_result.get("error", "")[:1000],
+        "filepath": tool_result.get("filepath"),
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "success": tool_result.get("success", False),
     })

@@ -338,6 +338,7 @@ def print_help():
         ("/solve", "<desc|file>", "Submit a CTF challenge to solve"),
         ("/flag","FORMAT","Set the flag format"),
         ("/llm","","Configure LLMs"),
+        ("/switch","","Switch LLM provider"),
         ("/sessions", "", "List all active sessions"),
         ("/view", "<id>", "View session details and trace"),
         ("/watch", "<id>", "Live-stream agent reasoning trace"),
@@ -448,6 +449,7 @@ def print_help():
     system_rows = [
         ("/chat", "[question]", "ask the LLM"),
         ("/llm", "", "configure providers"),
+        ("/switch", "", "switch LLM provider"),
         ("/clear", "", "redraw terminal"),
         ("/exit", "", "quit"),
     ]
@@ -1798,6 +1800,80 @@ async def cmd_llm():
     ))
 
 
+async def cmd_switch():
+    """Switch providers, prompting for a key only when that provider lacks one."""
+    content = ENV_FILE.read_text() if ENV_FILE.exists() else ""
+    current = get_env_value(content, "LLM_PROVIDER") or settings.llm_provider or "nim"
+
+    provider_table = Table(show_header=False, box=None, padding=(0, 1, 0, 0), expand=True)
+    provider_table.add_column("Index", style="#00E5FF", no_wrap=True, width=3)
+    provider_table.add_column("Provider", style="#E6EDF3", no_wrap=True)
+    provider_table.add_column("Status", style="#A855F7", no_wrap=True)
+    for index, (provider, label, _key_name) in enumerate(LLM_PROVIDERS, start=1):
+        provider_table.add_row(
+            str(index),
+            f"{label} [#9CA3AF]({provider})[/#9CA3AF]",
+            "active" if provider == current else "available",
+        )
+
+    console.print(Panel(
+        provider_table,
+        title="[bold #00E5FF]CTF SOLVER // SWITCH LLM[/bold #00E5FF]",
+        title_align="center",
+        border_style="#9CA3AF",
+        box=box.ROUNDED,
+        padding=(1, 1),
+        subtitle="[#9CA3AF]Choose a provider number.[/#9CA3AF]",
+        subtitle_align="center",
+    ))
+
+    selected = _llm_prompt("provider")
+    try:
+        provider, label, key_name = LLM_PROVIDERS[int(selected) - 1]
+    except (ValueError, IndexError):
+        error_console.print(terminal_panel(
+            "[#F85149]Invalid provider selection.[/#F85149]",
+            "LLM Switch Error",
+            border_style="#F85149",
+        ))
+        return
+
+    existing_keys = get_env_value(content, key_name)
+    if key_name == "GOOGLE_API_KEYS" and not _key_count(existing_keys):
+        existing_keys = ",".join(filter(None, (
+            get_env_value(content, "GEMMA_API_KEYS"),
+            get_env_value(content, "GEMINI_API_KEYS"),
+        )))
+    elif key_name == "NVIDIA_NIM_API_KEYS" and not _key_count(existing_keys):
+        existing_keys = get_env_value(content, "NVIDIA_NIM_API_KEY")
+
+    if not _key_count(existing_keys):
+        keys = _llm_prompt(f"{label} API keys (comma-separated)")
+        if not _key_count(keys):
+            error_console.print(terminal_panel(
+                f"[#F85149]An API key is required for {label}.[/#F85149]",
+                "LLM Switch Error",
+                border_style="#F85149",
+            ))
+            return
+        content = set_env_value(content, key_name, keys)
+    elif not get_env_value(content, key_name):
+        # Preserve legacy key settings while migrating to the current variable.
+        content = set_env_value(content, key_name, existing_keys)
+
+    content = set_env_value(content, "LLM_PROVIDER", provider)
+    ENV_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ENV_FILE.write_text(content)
+    export_runtime_env(content)
+    refresh_llm_runtime()
+    console.print(terminal_panel(
+        f"[#9CA3AF]Provider[/#9CA3AF] : [#E6EDF3]{label}[/#E6EDF3]\n"
+        f"[#9CA3AF]Saved[/#9CA3AF]    : [#3FB950]{ENV_FILE}[/#3FB950]",
+        "LLM Provider Switched",
+        border_style="#3FB950",
+    ))
+
+
 def normalize_command(cmd: str, args: str) -> tuple[str, str]:
     """Normalize slash command aliases."""
     cmd = cmd.lstrip("/").lower()
@@ -1908,7 +1984,7 @@ async def run_interactive():
         elif cmd == "flag":
             await cmd_flagformat()
 
-        elif cmd == "/llm":
+        elif cmd == "llm":
             content = ENV_FILE.read_text()
             content = configure_llm_keys(content,config=True)
             ENV_FILE.write_text(content)
@@ -1919,6 +1995,9 @@ async def run_interactive():
                 "[green]LLM configuration updated.[/green] "
                 f"[dim]Google keys: {counts['google']}, NIM keys: {counts['nim']}[/dim]"
             )
+
+        elif cmd == "switch":
+            await cmd_switch()
 
         else:
             console.print(f"[yellow]Command not found: {cmd}[/yellow]")

@@ -2,6 +2,7 @@
   "records": [
     {
       "id": "c2833380-9ad5-49b1-92e1-430a424b4713",
+      "name": "ping-cmd challenge at mysterious-sea.picoctf.net:53834 that pings Google DNS. Inject commands through ping input to get ",
       "description": "ping-cmd challenge at mysterious-sea.picoctf.net:53834 that pings Google DNS. Inject commands through ping input to get the flag.",
       "category": "web",
       "tools_used": [
@@ -50,6 +51,7 @@
     },
     {
       "id": "da13f364-b606-4864-a5d4-159a54f2aaaa",
+      "name": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after",
       "description": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after a recent breach. When they opened it, they found an enormous block of encoded text instead of typical logs. Could there be something hidden within? Your mission is to inspect the resulting file and reveal the real purpose of it. The team is relying on your skills to uncover any concealed information within this unusual log.\r\rDownload the encoded data here: Logs Data\r. Be prepa",
       "category": "forensics",
       "tools_used": [
@@ -109,6 +111,7 @@
     },
     {
       "id": "83e53745-d97e-4806-8de4-d4b2c048e92f",
+      "name": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after",
       "description": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after a recent breach. When they opened it, they found an enormous block of encoded text instead of typical logs. Could there be something hidden within? Your mission is to inspect the resulting file and reveal the real purpose of it. The team is relying on your skills to uncover any concealed information within this unusual log.\r\rDownload the encoded data here: Logs Data\r. Be prepa",
       "category": "forensics",
       "tools_used": [
@@ -175,6 +178,7 @@
     },
     {
       "id": "2feec729-b9a3-4abc-9ace-b6f9c43f7d72",
+      "name": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after",
       "description": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after a recent breach. When they opened it, they found an enormous block of encoded text instead of typical logs. Could there be something hidden within? Your mission is to inspect the resulting file and reveal the real purpose of it. The team is relying on your skills to uncover any concealed information within this unusual log.\r\rDownload the encoded data here: Logs Data\r. Be prepa",
       "category": "forensics",
       "tools_used": [
@@ -234,6 +238,7 @@
     },
     {
       "id": "c4eb9dc2-9635-440c-bb29-19385e59b917",
+      "name": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after",
       "description": "Flag in Flame\nForensics\rEasy\r100 pts\rby Prince Niyonshuti N.\rThe SOC team discovered a suspiciously large log file after a recent breach. When they opened it, they found an enormous block of encoded text instead of typical logs. Could there be something hidden within? Your mission is to inspect the resulting file and reveal the real purpose of it. The team is relying on your skills to uncover any concealed information within this unusual log.\r\rDownload the encoded data here: Logs Data\r. Be prepa",
       "category": "forensics",
       "tools_used": [
@@ -293,6 +298,7 @@
     },
     {
       "id": "9ca488fe-ba86-4772-ba2e-35f8ba5c52f6",
+      "name": "The SOC team discovered a suspiciously large log file after a recent breach. When they opened it, they found an enormous",
       "description": "The SOC team discovered a suspiciously large log file after a recent breach. When they opened it, they found an enormous block of encoded text instead of typical logs. Could there be something hidden within? Your mission is to inspect the resulting file and reveal the real purpose of it. The team is relying on your skills to uncover any concealed information within this unusual log.\nDownload the encoded data here: Logs Data\r. Be prepared\u2014the file is large, and examining it thoroughly is crucial ",
       "category": "forensics",
       "tools_used": [
@@ -408,6 +414,7 @@
     },
     {
       "id": "9063564b-75ff-479b-a9ce-cdd9f50e97fc",
+      "name": "PIE TIME\nBinary Exploitation\nEasy\n75 pts\nby Darkraicg492\nCan you try to get the flag? Beware we have PIE!\nConnect to the",
       "description": "PIE TIME\nBinary Exploitation\nEasy\n75 pts\nby Darkraicg492\nCan you try to get the flag? Beware we have PIE!\nConnect to the program with netcat: nc rescued-float.picoctf.net 62339\nSource: https://challenge-files.picoctf.net/c_rescued_float/104935b5fd5efcea1bc050d964ac91237c79eac916f57aef8e6407af232066ae/vuln.c\nBinary: https://challenge-files.picoctf.net/c_rescued_float/104935b5fd5efcea1bc050d964ac91237c79eac916f57aef8e6407af232066ae/vuln",
       "category": "pwn",
       "tools_used": [
@@ -468,6 +475,7 @@
     },
     {
       "id": "f69c6f6f-589f-42f9-af51-e56166786000",
+      "name": "Password Profiler\nGeneral Skills\nEasy\n100 pts\nby Yahaya Meddy\nWe intercepted a suspicious file from a system, but instea",
       "description": "Password Profiler\nGeneral Skills\nEasy\n100 pts\nby Yahaya Meddy\nWe intercepted a suspicious file from a system, but instead of the password itself, it only contains its SHA-1 hash. Using OSINT techniques, you are provided with personal details about the target. Your task is to leverage this information to generate a custom password list and recover the original password by matching its hash.\nDownload the following files:\nuserinfo: https://challenge-files.picoctf.net/c_plain_mesa/3c16fb8e48ddae444f",
       "category": "osint",
       "tools_used": [
@@ -534,6 +542,7 @@
     },
     {
       "id": "b93b020a-0af9-430c-8e08-7fabf384e91c",
+      "name": "binhexa\nGeneral Skills\nEasy\n100 pts\nby Nana Ama Atombo-Sackey\nHow well can you perform basic binary operations?\n\nStart s",
       "description": "binhexa\nGeneral Skills\nEasy\n100 pts\nby Nana Ama Atombo-Sackey\nHow well can you perform basic binary operations?\n\nStart searching for the flag here nc titan.picoctf.net 53632",
       "category": "misc",
       "tools_used": [
@@ -679,6 +688,7 @@
     },
     {
       "id": "2d90f3d1-d972-4767-9341-6dc758176c14",
+      "name": "NOTE: USE ONLY THE COMMANDS DON\u2019T ADD ECHO OR ANYTHING Start searching for the flag here nc foggy-cliff.picoctf.net 5441",
       "description": "NOTE: USE ONLY THE COMMANDS DON\u2019T ADD ECHO OR ANYTHING Start searching for the flag here nc foggy-cliff.picoctf.net 54417",
       "category": "misc",
       "tools_used": [
@@ -728,6 +738,7 @@
     },
     {
       "id": "8366afc2-7d9f-4ff9-a692-a747a3932c23",
+      "name": "NOTE: USE ONLY THE COMMANDS DON\u2019T ADD ECHO OR ANYTHING Start searching for the flag here nc foggy-cliff.picoctf.net 5441",
       "description": "NOTE: USE ONLY THE COMMANDS DON\u2019T ADD ECHO OR ANYTHING Start searching for the flag here nc foggy-cliff.picoctf.net 54417\n\n[Previous attempt found flag cvpbPGS(Eriref1at-g3kg-Ge4afs0ez@g10af-3n939318) which was incorrect. Try a different approach.]",
       "category": "misc",
       "tools_used": [
@@ -784,6 +795,7 @@
     },
     {
       "id": "045efa57-d76c-4c02-a8f5-ac5a8a14267a",
+      "name": "NOTE: USE ONLY THE COMMANDS DON\u2019T ADD ECHO OR ANYTHING  NOTE: PICOCTF CHALLENGES ALWAYS FOLLOW picoctf{flag} ANSWER FORM",
       "description": "NOTE: USE ONLY THE COMMANDS DON\u2019T ADD ECHO OR ANYTHING  NOTE: PICOCTF CHALLENGES ALWAYS FOLLOW picoctf{flag} ANSWER FORMAT SO THAT\u2019S A HINT Connect to the program with netcat: $ nc foggy-cliff.picoctf.net 57466",
       "category": "misc",
       "tools_used": [
@@ -830,6 +842,7 @@
     },
     {
       "id": "49287d0a-0651-47b6-a81d-1315eee446c4",
+      "name": "Connect to the program with netcat: $ nc candy-mountain.picoctf.net 52957",
       "description": "Connect to the program with netcat: $ nc candy-mountain.picoctf.net 52957",
       "category": "misc",
       "tools_used": [
@@ -860,6 +873,7 @@
     },
     {
       "id": "d6056b58-9395-484d-9808-a3fd141b6ed3",
+      "name": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here n",
       "description": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here nc foggy-cliff.picoctf.net 60260",
       "category": "misc",
       "tools_used": [
@@ -908,6 +922,7 @@
     },
     {
       "id": "6f4edb62-0d36-488f-8495-d2b366c6b296",
+      "name": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here n",
       "description": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here nc foggy-cliff.picoctf.net 60260",
       "category": "misc",
       "tools_used": [
@@ -956,6 +971,7 @@
     },
     {
       "id": "ea9fe30f-5764-4c6a-b9fc-14ac6b379684",
+      "name": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here n",
       "description": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here nc foggy-cliff.picoctf.net 60260\n\n[Previous attempt found flag cvpbPGS(Eriref1at-g3kg-Ge4afs0ez@g10af-3n939318) which was incorrect. Try a different approach.]",
       "category": "misc",
       "tools_used": [
@@ -1012,6 +1028,7 @@
     },
     {
       "id": "4149ad10-f7bb-414d-85fb-080514787e21",
+      "name": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here n",
       "description": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here nc foggy-cliff.picoctf.net 60260\n\n[Previous attempt found flag cvpbPGS(Eriref1at-g3kg-Ge4afs0ez@g10af-3n939318) which was incorrect. Try a different approach.]\n\n[Previous attempt found flag cvpbPGS(Eriref1at-g3kg-Ge4afs0ez@g10af-3n939318) which was incorrect. Try a different approach.]",
       "category": "misc",
       "tools_used": [
@@ -1068,6 +1085,7 @@
     },
     {
       "id": "02b0b96c-fc23-42e7-915f-c2b1bc27fba7",
+      "name": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here n",
       "description": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here nc foggy-cliff.picoctf.net 60260",
       "category": "misc",
       "tools_used": [
@@ -1116,6 +1134,7 @@
     },
     {
       "id": "5f106a60-5e48-420d-b73c-9b6b467fae02",
+      "name": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here n",
       "description": "Can you reverse a series of Linux text transformations to recover the original flag? Start searching for the flag here nc foggy-cliff.picoctf.net 50833",
       "category": "misc",
       "tools_used": [
@@ -1164,6 +1183,7 @@
     },
     {
       "id": "20476075-46ff-4dfe-bcf7-eb7b1a9d8902",
+      "name": "Can you make the server reveal its secrets? It seems to be able to ping Google DNS, but what happens if you get a little",
       "description": "Can you make the server reveal its secrets? It seems to be able to ping Google DNS, but what happens if you get a little creative with your input? You can connect to the service here nc mysterious-sea.picoctf.net 58197",
       "category": "misc",
       "tools_used": [
@@ -1246,6 +1266,7 @@
     },
     {
       "id": "020672e1-9faf-4abb-a3ba-d44b32451763",
+      "name": "Can you make the server reveal its secrets? It seems to be able to ping Google DNS, but what happens if you get a little",
       "description": "Can you make the server reveal its secrets? It seems to be able to ping Google DNS, but what happens if you get a little creative with your input? You can connect to the service here nc mysterious-sea.picoctf.net 62419",
       "category": "web",
       "tools_used": [
@@ -1320,6 +1341,7 @@
     },
     {
       "id": "0bf8af75-0f56-44c2-82b6-68d0bcc153f3",
+      "name": "A company stored a secret message on a server which got breached due to the admin using weakly hashed passwords. Can you",
       "description": "A company stored a secret message on a server which got breached due to the admin using weakly hashed passwords. Can you gain access to the secret stored within the server? Access the server using nc verbal-sleep.picoctf.net 61370",
       "category": "pwn",
       "tools_used": [
@@ -1373,6 +1395,7 @@
     },
     {
       "id": "2151e4fc-c9ed-4ee7-9684-61fa50fe4108",
+      "name": "A company stored a secret message on a server which got breached due to the admin using weakly hashed passwords. Can you",
       "description": "A company stored a secret message on a server which got breached due to the admin using weakly hashed passwords. Can you gain access to the secret stored within the server? Access the server using nc verbal-sleep.picoctf.net 61370\n\n[Previous attempt found flag picoctf.net:61370 which was incorrect. Try a different approach.]",
       "category": "pwn",
       "tools_used": [
@@ -1428,6 +1451,7 @@
     },
     {
       "id": "d1593d8e-431f-4e0d-a419-7fff3f40ff3c",
+      "name": "A company stored a secret message on a server which got breached due to the admin using weakly hashed passwords. Can you",
       "description": "A company stored a secret message on a server which got breached due to the admin using weakly hashed passwords. Can you gain access to the secret stored within the server? Access the server using nc verbal-sleep.picoctf.net 61370\n\n[Previous attempt found flag picoctf.net:61370 which was incorrect. Try a different approach.]\n\n[Previous attempt found flag verbal-sleep.picoctf.net:61370 which was incorrect. Try a different approach.]",
       "category": "pwn",
       "tools_used": [
@@ -1474,6 +1498,7 @@
     },
     {
       "id": "bb41c3f5-14c4-4170-b219-e5671bc6f44c",
+      "name": "Can you make the server reveal its secrets? It seems to be able to ping Google DNS, but what happens if you get a little",
       "description": "Can you make the server reveal its secrets? It seems to be able to ping Google DNS, but what happens if you get a little creative with your input? You can connect to the service here nc mysterious-sea.picoctf.net 50391",
       "category": "web",
       "tools_used": [
@@ -1545,6 +1570,41 @@
       "target_host": "mysterious-sea.picoctf.net",
       "target_port": 50391,
       "workflow": "connect & read prompt \u2192 send '8.8.8.8; ls' (with newline) \u2192 send '8.8.8.8; cat flag.txt' (with newline) \u2192 curl_probe(...)"
+    },
+    {
+      "id": "67d8dca8-4479-4665-8379-4ee59d3ee741",
+      "name": "Simple Rotation Cipher",
+      "description": "Cryptography can be easy, do you know what ROT13 is? values.txt https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt",
+      "category": "crypto",
+      "tools_used": [
+        {
+          "tool": "download_file",
+          "args": {
+            "url": "https://challenge-files.cylabacademy.net/library/b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce/values.txt"
+          }
+        }
+      ],
+      "observations": [
+        "download_file: Downloaded 55 bytes to ./uploads/values.txt\nMIME type: text/plain"
+      ],
+      "final_flag": "picoCTF{w0a_confice_rot13_is_easy}",
+      "iteration_count": 1,
+      "solved": true,
+      "keywords": [
+        "cryptography",
+        "easy",
+        "know",
+        "what",
+        "rot13",
+        "values.txt",
+        "challenge-files.cylabacademy.net",
+        "library",
+        "b4b7a760f3cbe1217f2bcfd5d245310af6ed136d50e2884ec79deb6e078b30ce"
+      ],
+      "created_at": "2026-12-06T13:08:31.605109+00:00",
+      "target_host": null,
+      "target_port": null,
+      "workflow": "download https://challenge-files.cylabacademy.net/library/b"
     }
   ]
 }

@@ -11,7 +11,6 @@ from backend.config.settings import settings
 from backend.services.memory_client import MemoryServiceError, memory_client
 
 
-
 async def classify_node(state: AgentState) -> dict:
     llm = get_llm("classifier", temperature=0.0)
 

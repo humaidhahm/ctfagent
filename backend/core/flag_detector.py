@@ -7,6 +7,7 @@ from backend.core.llm_client import get_llm
 FLAG_PATTERNS = [
     r'picoCTF\{[^{}]+\}',
     r'picoCTF\{[^{}\r\n]+\}',
+    r'academy\{[^{}\r\n]+\}',
     r'(?<![A-Za-z0-9])CTF\{[^{}]+\}',
     r'flag\{[^{}]+\}',
     r'FLAG\{[^{}]+\}',
